@@ -15,9 +15,11 @@ const SERVICES: { label: string; icon: typeof Fuel; section: Section; color: str
 export default function SearchHome({
   onPickDestination,
   onPickService,
+  onOpenChange,
 }: {
   onPickDestination: (label: string, lat: number, lon: number) => void;
   onPickService: (section: Section) => void;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -27,6 +29,8 @@ export default function SearchHome({
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 50);
+    onOpenChange?.(open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {

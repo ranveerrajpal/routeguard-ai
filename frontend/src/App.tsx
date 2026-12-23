@@ -128,6 +128,9 @@ export default function App() {
   const history = useTripHistory();
   const net = useOffline();
   const isDesktop = useIsDesktop();
+  // On mobile, hide the map-control column while the search panel is open so its
+  // suggestions aren't overlapped/cut off by the zoom/compass buttons.
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const selectedRoute = useMemo(
     () => result?.routes.find((r) => r.id === selectedRouteId) || result?.routes[0] || null,
@@ -823,7 +826,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
       {driver && (
         <NavigationMap
           routes={result?.routes ?? []}
@@ -980,16 +983,21 @@ export default function App() {
 
       {/* Search-first entry (planning) */}
       {driver && !navigating && (
-        <div className="absolute left-1/2 top-16 z-[540] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:translate-x-0">
+        <div className="absolute left-1/2 top-16 z-[560] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:translate-x-0">
           <SearchHome
             onPickDestination={(label, lon, lat) => analyzeTo(`${lat},${lon}`, label, false)}
             onPickService={(section) => setActiveSection(section)}
+            onOpenChange={setSearchOpen}
           />
         </div>
       )}
 
-      {/* Map controls */}
-      <div className="absolute right-3 top-20 z-[550]">
+      {/* Map controls (hidden on mobile while searching so suggestions aren't covered) */}
+      <div
+        className={`absolute right-3 top-20 z-[550] ${
+          searchOpen && !isDesktop ? "hidden" : ""
+        }`}
+      >
         <MapControls
           following={follow || !navigating}
           orientation={orientation}

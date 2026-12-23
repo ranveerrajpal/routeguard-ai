@@ -21,6 +21,17 @@
   }
 }
 
+/* Mobile: iOS Safari auto-zooms when a focused input's font is < 16px, which
+   makes typing feel broken (the page jumps/zooms). Force >= 16px on phones so
+   tapping a field never zooms. Desktop keeps its compact 14px inputs. */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Dark theme tokens reused across panels (cards sit on the dark shell). */
 .rg-panel {
   @apply border border-slate-700/60 bg-slate-900/80 text-slate-100;

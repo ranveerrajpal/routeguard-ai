@@ -83,7 +83,17 @@ function LocationField({
           value={value}
           autoComplete="off"
           onChange={(e) => onChange(e.target.value)}
-          onFocus={() => suggestions.length && setOpen(true)}
+          onFocus={(e) => {
+            if (suggestions.length) setOpen(true);
+            // Mobile: lift the field above the on-screen keyboard once it opens.
+            if (window.matchMedia("(max-width: 768px)").matches) {
+              const el = e.currentTarget;
+              setTimeout(
+                () => el.scrollIntoView({ block: "center", behavior: "smooth" }),
+                350
+              );
+            }
+          }}
         />
         {trailing && (
           <div className="absolute right-1.5 top-1/2 -translate-y-1/2">{trailing}</div>
