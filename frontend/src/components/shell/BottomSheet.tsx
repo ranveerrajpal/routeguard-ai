@@ -100,7 +100,9 @@ export default function BottomSheet({
       dragConstraints={{ top: snapYs[0], bottom: snapYs[lastIdx] }}
       dragElastic={0.04}
       onDragEnd={(_, info) => settle(info.velocity.y)}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-[500] flex flex-col rounded-t-2xl border border-slate-700/60 bg-slate-900/95 shadow-2xl backdrop-blur"
+      // Opaque (no backdrop-blur) so the sheet is a solid column with the map
+      // page fully behind it, and dragging stays smooth (blur repaints every frame).
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-[560] flex flex-col rounded-t-2xl border border-slate-700/60 bg-slate-900 shadow-2xl"
     >
       {/* Drag handle (also tappable to toggle). touch-none so dragging it never
           scrolls the page. A larger hit area makes it easy to grab. */}

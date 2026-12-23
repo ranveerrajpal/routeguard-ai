@@ -1012,7 +1012,11 @@ export default function App() {
 
       {/* Search-first entry (planning) */}
       {driver && !navigating && (
-        <div className="absolute left-1/2 top-[calc(5rem_+_env(safe-area-inset-top))] z-[560] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:top-16 lg:translate-x-0">
+        <div
+          className={`absolute left-1/2 top-[calc(5rem_+_env(safe-area-inset-top))] z-[560] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:top-16 lg:translate-x-0 ${
+            sheetExpanded && !isDesktop ? "hidden" : ""
+          }`}
+        >
           <SearchHome
             onPickDestination={(label, lon, lat) => analyzeTo(`${lat},${lon}`, label, false)}
             onPickService={(section) => setActiveSection(section)}
