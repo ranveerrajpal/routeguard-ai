@@ -3,20 +3,29 @@ import { motion, useDragControls, useMotionValue, animate } from "framer-motion"
 
 /**
  * Google-Maps / Ola-style draggable bottom sheet (mobile).
- * Snaps between collapsed (peek), half, and full. The handle drives the drag so
- * inner content scrolls independently. Desktop should render content directly
- * instead of using this component.
+ *
+ * Starts as a small peek (map + search stay visible) and snaps between peek,
+ * half, and full. A pinned ``header`` (the section tabs) stays fixed just under
+ * the drag handle and can scroll horizontally on its own, while ``children``
+ * scroll vertically beneath it. Tapping the handle toggles collapse/expand, and
+ * ``expandSignal`` lets the parent pop the sheet open (e.g. when routes load).
  *
  * ``snaps`` are fractions of the viewport the sheet OCCUPIES, largest first.
  */
 export default function BottomSheet({
   children,
-  snaps = [0.88, 0.5, 0.16],
-  initial = 1,
+  header,
+  snaps = [0.9, 0.5, 0.16],
+  initial = 2,
+  onSnapChange,
+  expandSignal = 0,
 }: {
   children: React.ReactNode;
+  header?: React.ReactNode;
   snaps?: number[];
   initial?: number;
+  onSnapChange?: (expanded: boolean) => void;
+  expandSignal?: number;
 }) {
   const [vh, setVh] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   useEffect(() => {
@@ -26,18 +35,34 @@ export default function BottomSheet({
   }, []);
 
   const sheetH = snaps[0] * vh; // tallest occupancy = physical sheet height
-  // y offset (px) for each snap: how far the sheet is pushed down from full.
   const snapYs = useMemo(() => snaps.map((s) => sheetH - s * vh), [snaps, sheetH, vh]);
+  const lastIdx = snaps.length - 1; // the collapsed "peek" snap
 
   const y = useMotionValue(snapYs[initial] ?? 0);
   const controls = useDragControls();
   const idxRef = useRef(initial);
 
-  // Re-apply the current snap when the viewport height changes.
+  const report = (i: number) => onSnapChange?.(i !== lastIdx);
+
+  const snapTo = (i: number) => {
+    const clamped = Math.max(0, Math.min(lastIdx, i));
+    idxRef.current = clamped;
+    animate(y, snapYs[clamped], { type: "spring", stiffness: 420, damping: 40 });
+    report(clamped);
+  };
+
+  // Re-apply the current snap when the viewport height changes, and report once.
   useEffect(() => {
     animate(y, snapYs[idxRef.current] ?? 0, { type: "spring", stiffness: 420, damping: 40 });
+    report(idxRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapYs]);
+
+  // Parent asked to pop the sheet open (don't collapse an already-open sheet).
+  useEffect(() => {
+    if (expandSignal > 0 && idxRef.current === lastIdx) snapTo(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expandSignal]);
 
   const settle = (velocity: number) => {
     const current = y.get() + velocity * 0.12; // project with a little momentum
@@ -52,26 +77,51 @@ export default function BottomSheet({
     });
     idxRef.current = best;
     animate(y, snapYs[best], { type: "spring", stiffness: 420, damping: 40 });
+    report(best);
   };
+
+  // Tap the handle: collapse if open, open to half if peeking.
+  const toggle = () => snapTo(idxRef.current >= lastIdx ? 1 : lastIdx);
 
   return (
     <motion.div
-      style={{ y, height: sheetH, touchAction: "none" }}
+      style={{ y, height: sheetH }}
       drag="y"
       dragListener={false}
       dragControls={controls}
-      dragConstraints={{ top: snapYs[0], bottom: snapYs[snapYs.length - 1] }}
+      dragConstraints={{ top: snapYs[0], bottom: snapYs[lastIdx] }}
       dragElastic={0.04}
       onDragEnd={(_, info) => settle(info.velocity.y)}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-[500] flex flex-col rounded-t-2xl border border-slate-700/60 bg-slate-900/90 shadow-2xl backdrop-blur"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-[500] flex flex-col rounded-t-2xl border border-slate-700/60 bg-slate-900/95 shadow-2xl backdrop-blur"
     >
+      {/* Drag handle (also tappable to toggle). touch-none so dragging it never
+          scrolls the page. A larger hit area makes it easy to grab. */}
       <div
         onPointerDown={(e) => controls.start(e)}
-        className="flex shrink-0 cursor-grab touch-none justify-center py-2.5 active:cursor-grabbing"
+        onClick={toggle}
+        className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1 pb-1.5 pt-2.5 active:cursor-grabbing"
       >
-        <div className="h-1.5 w-10 rounded-full bg-slate-600" />
+        <div className="h-1.5 w-12 rounded-full bg-slate-500" />
       </div>
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+
+      {/* Pinned header (section tabs) — scrolls horizontally on its own. Tapping a
+          tab while peeking also opens the sheet so its content is visible. */}
+      {header && (
+        <div
+          className="shrink-0 px-3 pb-1"
+          onClickCapture={() => {
+            if (idxRef.current >= lastIdx) snapTo(1);
+          }}
+        >
+          {header}
+        </div>
+      )}
+
+      {/* Scrolling body. pan-y keeps vertical scroll smooth without fighting the drag. */}
+      <div
+        className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        style={{ touchAction: "pan-y" }}
+      >
         {children}
       </div>
     </motion.div>

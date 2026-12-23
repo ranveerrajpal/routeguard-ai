@@ -131,6 +131,10 @@ export default function App() {
   // On mobile, hide the map-control column while the search panel is open so its
   // suggestions aren't overlapped/cut off by the zoom/compass buttons.
   const [searchOpen, setSearchOpen] = useState(false);
+  // Mobile bottom-sheet: whether it's expanded (vs the small peek), plus a signal
+  // we bump to auto-expand it (e.g. when routes are found) so results are visible.
+  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [sheetExpandSignal, setSheetExpandSignal] = useState(0);
 
   const selectedRoute = useMemo(
     () => result?.routes.find((r) => r.id === selectedRouteId) || result?.routes[0] || null,
@@ -455,6 +459,12 @@ export default function App() {
       reroute();
     }
   }, [progress.offsetM, navState, mode, rerouting, reroute]);
+
+  // Auto-expand the mobile bottom sheet when there's something to show
+  // (routes found, or a trip started) so results aren't hidden behind the peek.
+  useEffect(() => {
+    if (result || navigating) setSheetExpandSignal((n) => n + 1);
+  }, [result, navigating]);
   const toggleSave = useCallback(
     (poi: Poi) => (saved.has(poi.id) ? saved.remove(poi.id) : saved.add(poi)),
     [saved]
@@ -682,13 +692,17 @@ export default function App() {
     onRetry: poiRefetch,
   };
 
-  const panelContent = (
+  // Section tabs are pinned (mobile: a fixed header in the bottom sheet that
+  // scrolls horizontally); the body scrolls under them.
+  const sectionNav = (
+    <SectionNav
+      active={activeSection}
+      onChange={setActiveSection}
+      safetyAlert={session.reminderDue}
+    />
+  );
+  const panelBody = (
     <>
-      <SectionNav
-        active={activeSection}
-        onChange={setActiveSection}
-        safetyAlert={session.reminderDue}
-      />
 
       {activeSection === "stops" && (
         <RestStopsPanel {...poiCommon} remainingMi={remainingMi} adverseAhead={adverseAhead} />
@@ -822,6 +836,13 @@ export default function App() {
           )}
         </>
       )}
+    </>
+  );
+  // Desktop side panel keeps tabs + body together in one scroll area.
+  const panelContent = (
+    <>
+      {sectionNav}
+      {panelBody}
     </>
   );
 
@@ -992,10 +1013,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Map controls (hidden on mobile while searching so suggestions aren't covered) */}
+      {/* Map controls. On mobile they sit lower (clear of the search bar) and hide
+          while searching or when the bottom sheet is expanded, so nothing overlaps. */}
       <div
-        className={`absolute right-3 top-20 z-[550] ${
-          searchOpen && !isDesktop ? "hidden" : ""
+        className={`absolute right-3 top-32 z-[550] lg:top-20 ${
+          (searchOpen || sheetExpanded) && !isDesktop ? "hidden" : ""
         }`}
       >
         <MapControls
@@ -1021,7 +1043,13 @@ export default function App() {
             {panelContent}
           </div>
         ) : (
-          <BottomSheet>{panelContent}</BottomSheet>
+          <BottomSheet
+            header={sectionNav}
+            onSnapChange={setSheetExpanded}
+            expandSignal={sheetExpandSignal}
+          >
+            {panelBody}
+          </BottomSheet>
         ))}
 
       {docsOpen && <DocsModal onClose={() => setDocsOpen(false)} />}
