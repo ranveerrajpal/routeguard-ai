@@ -193,7 +193,8 @@ export default function NavigationMap(props: Props) {
       pitchWithRotate: true,
     });
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    // No built-in NavigationControl: the app's own MapControls handle zoom/
+    // compass/pitch (and route zoom through the follow camera while navigating).
 
     map.on("load", () => {
       readyRef.current = true;
