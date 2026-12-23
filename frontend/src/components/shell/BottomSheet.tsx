@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useDragControls, useMotionValue, animate } from "framer-motion";
 
+// Module-level constant so the default keeps a stable reference across renders.
+// (A fresh array each render made snapYs recompute and the re-apply effect fire
+// on every render — which fought the drag while the map/truck re-rendered.)
+const DEFAULT_SNAPS = [0.9, 0.5, 0.16];
+
 /**
  * Google-Maps / Ola-style draggable bottom sheet (mobile).
  *
@@ -15,7 +20,7 @@ import { motion, useDragControls, useMotionValue, animate } from "framer-motion"
 export default function BottomSheet({
   children,
   header,
-  snaps = [0.9, 0.5, 0.16],
+  snaps = DEFAULT_SNAPS,
   initial = 2,
   onSnapChange,
   expandSignal = 0,

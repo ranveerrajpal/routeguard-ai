@@ -82,6 +82,9 @@ export default function App() {
   const [navState, setNavState] = useState<NavState>("idle");
   const [positionSource, setPositionSource] = useState<"gps" | "simulated">("simulated");
   const [follow, setFollow] = useState(true);
+  // Follow-camera zoom target. The map's follow loop lerps toward this, so the
+  // zoom buttons adjust it (instead of being overridden) while following.
+  const [navZoom, setNavZoom] = useState(16);
   const [orientation, setOrientation] = useState<"north" | "heading">("north");
   const [is3D, setIs3D] = useState(false);
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -863,6 +866,7 @@ export default function App() {
           hourOffset={hourOffset}
           target={target}
           follow={follow && navigating}
+          navZoom={navZoom}
           orientation={orientation}
           pitch={is3D ? 58 : 0}
           showHeatmap={showHeatmap}
@@ -1043,8 +1047,16 @@ export default function App() {
           showHeatmap={showHeatmap}
           showCheckpoints={showCheckpoints}
           onRecenter={recenter}
-          onZoomIn={() => mapRef.current?.zoomIn()}
-          onZoomOut={() => mapRef.current?.zoomOut()}
+          onZoomIn={() =>
+            follow && navigating
+              ? setNavZoom((z) => Math.min(18, z + 1))
+              : mapRef.current?.zoomIn()
+          }
+          onZoomOut={() =>
+            follow && navigating
+              ? setNavZoom((z) => Math.max(10, z - 1))
+              : mapRef.current?.zoomOut()
+          }
           onToggleOrientation={() => setOrientation((o) => (o === "heading" ? "north" : "heading"))}
           onTogglePitch={togglePitch}
           onToggleHeatmap={() => setShowHeatmap((v) => !v)}
