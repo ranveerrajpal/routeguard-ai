@@ -47,9 +47,11 @@ export default function WelcomeLocation({
     const t = text.trim();
     if (!t) return setErr("Enter a city, address, or lat,lon.");
     // Accept "lat,lon" directly; otherwise geocode via backend autocomplete.
+    // onManual expects (label, lng, lat) — the typed order is lat,lon, so the
+    // longitude (2nd number) must be passed first.
     const m = t.match(/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/);
     if (m) {
-      onManual(t, parseFloat(m[1]), parseFloat(m[3]));
+      onManual(t, parseFloat(m[3]), parseFloat(m[1]));
       return;
     }
     try {
