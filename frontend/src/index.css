@@ -1,0 +1,281 @@
+@import "maplibre-gl/dist/maplibre-gl.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased;
+    background: radial-gradient(1200px 800px at 70% -10%, #0b2447 0%, #020617 55%, #01040c 100%);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  button,
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+}
+
+/* Dark theme tokens reused across panels (cards sit on the dark shell). */
+.rg-panel {
+  @apply border border-slate-700/60 bg-slate-900/80 text-slate-100;
+}
+.rg-card {
+  @apply rounded-2xl border border-slate-700/60 bg-slate-900/70 shadow-card backdrop-blur;
+}
+
+/* ------------------------------------------------------------------ */
+/* Global dark-blue re-theme: repaint the common light surfaces so every */
+/* panel/card is dark without editing each component individually.       */
+/* ------------------------------------------------------------------ */
+.bg-white,
+.bg-white\/95,
+.bg-white\/90,
+.bg-white\/80,
+.bg-white\/70 {
+  background-color: rgba(15, 23, 42, 0.92) !important; /* slate-900 */
+}
+.bg-slate-50,
+.bg-slate-100 {
+  background-color: #1e293b !important; /* slate-800 */
+}
+.bg-slate-50\/95 {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+}
+.text-navy {
+  color: #7dd3fc !important; /* sky-300 */
+}
+.text-slate-900,
+.text-slate-800,
+.text-slate-700 {
+  color: #e2e8f0 !important;
+}
+.text-slate-600 {
+  color: #cbd5e1 !important;
+}
+.text-slate-500 {
+  color: #94a3b8 !important;
+}
+.border-slate-200,
+.border-slate-100 {
+  border-color: #334155 !important; /* slate-700 */
+}
+.border-slate-300 {
+  border-color: #475569 !important; /* slate-600 */
+}
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-100:hover {
+  background-color: #334155 !important;
+}
+/* Shadows read as subtle borders on dark. */
+.shadow-card,
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(148, 163, 184, 0.08) !important;
+}
+/* Map popups dark too. */
+.maplibregl-popup-content {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: #0f172a !important;
+  border-bottom-color: #0f172a !important;
+}
+/* Primary/accent surfaces become vivid neon blue so they pop on the dark UI. */
+.bg-navy {
+  background-color: #0ea5e9 !important; /* sky-500 */
+}
+.hover\:bg-navy-700:hover {
+  background-color: #0284c7 !important; /* sky-600 */
+}
+.border-navy {
+  border-color: #38bdf8 !important; /* neon selection border */
+}
+
+/* Thin scrollbars for dense panels */
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full;
+}
+
+input[type="range"].risk-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    #16a34a 0%,
+    #eab308 40%,
+    #f97316 65%,
+    #dc2626 85%,
+    #7f1d1d 100%
+  );
+  outline: none;
+}
+input[type="range"].risk-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #0f172a;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+input[type="range"].risk-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #0f172a;
+  cursor: pointer;
+}
+
+/* ---- Navigation map markers ---- */
+.truck-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  transform-origin: center center;
+  will-change: transform;
+  filter: drop-shadow(0 3px 4px rgba(2, 6, 23, 0.5));
+}
+.truck-pulse {
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  background: rgba(37, 99, 235, 0.22);
+  animation: truckpulse 2s ease-out infinite;
+}
+@keyframes truckpulse {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.endpoint-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font: 700 11px sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.endpoint-pin {
+  text-indent: 0;
+}
+
+/* Destination marker with place name */
+.dest-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dest-label {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 3px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  font: 600 11px/1.1 sans-serif;
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.5);
+}
+.dest-pin {
+  width: 15px;
+  height: 15px;
+  border-radius: 50% 50% 50% 0;
+  background: #38bdf8;
+  border: 2.5px solid #fff;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 5px rgba(2, 6, 23, 0.5);
+}
+
+/* Manually-entered start pin (green, distinct from the cyan destination) */
+.start-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.start-label {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 3px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  font: 600 11px/1.1 sans-serif;
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.5);
+}
+.start-pin {
+  width: 15px;
+  height: 15px;
+  border-radius: 50% 50% 50% 0;
+  background: #22c55e;
+  border: 2.5px solid #fff;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 5px rgba(2, 6, 23, 0.5);
+}
+
+/* Current-location blue dot (Google-Maps style) */
+.loc-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+.loc-dot-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(2, 6, 23, 0.5);
+}
+.loc-dot-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: rgba(37, 99, 235, 0.3);
+  animation: locpulse 2s ease-out infinite;
+}
+@keyframes locpulse {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+.maplibregl-popup-content {
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+  padding: 8px 10px;
+}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/venv/
+backend/ven/
+venv/
+ven/
+.pytest_cache/
+*.sqlite3
+
+# Node / Vite
+node_modules/
+frontend/dist/
+frontend/vite.log
+frontend/vite.out.log
+frontend/vite.err.log
+frontend/shot-*.png
+frontend/nav-*.png
+frontend/demo-*.png
+
+# Env & secrets
+.env
+*.local
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+frontend/sec-*.png
