@@ -883,23 +883,27 @@ export default function App() {
         />
       )}
 
-      <NavigationHeader
-        tripStatus={
-          navigating
-            ? navState === "paused"
-              ? "Navigation paused"
-              : "Navigation in progress"
-            : result
-            ? "Route planning"
-            : "Plan your trip"
-        }
-        source={navigating ? positionSource : driver?.source ?? "manual"}
-        accuracyM={gps.fix?.accuracy}
-        tier={gps.fix ? accuracyTier(gps.fix.accuracy) : undefined}
-        stale={positionSource === "gps" && gps.stale}
-        speedEstimated={gps.speed?.estimated}
-        corridorRisk={selectedRoute?.statistics.max_risk ?? null}
-      />
+      {/* Hide the header on mobile while navigating so only the turn-by-turn
+          banner shows at the top (desktop keeps it; planning keeps it). */}
+      {!(navigating && !isDesktop) && (
+        <NavigationHeader
+          tripStatus={
+            navigating
+              ? navState === "paused"
+                ? "Navigation paused"
+                : "Navigation in progress"
+              : result
+              ? "Route planning"
+              : "Plan your trip"
+          }
+          source={navigating ? positionSource : driver?.source ?? "manual"}
+          accuracyM={gps.fix?.accuracy}
+          tier={gps.fix ? accuracyTier(gps.fix.accuracy) : undefined}
+          stale={positionSource === "gps" && gps.stale}
+          speedEstimated={gps.speed?.estimated}
+          corridorRisk={selectedRoute?.statistics.max_risk ?? null}
+        />
+      )}
 
       {/* GPS-lost banner */}
       <AnimatePresence>
@@ -908,7 +912,7 @@ export default function App() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute left-1/2 top-16 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-lg"
+            className="absolute left-1/2 top-[calc(5rem_+_env(safe-area-inset-top))] z-[600] flex -translate-x-1/2 items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-lg lg:top-16"
           >
             <AlertTriangle className="h-4 w-4" /> GPS signal lost — showing last known position
           </motion.div>
@@ -922,7 +926,7 @@ export default function App() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute left-1/2 top-16 z-[660] flex -translate-x-1/2 items-center gap-2 rounded-full bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-lg"
+            className="absolute left-1/2 top-[calc(5rem_+_env(safe-area-inset-top))] z-[660] flex -translate-x-1/2 items-center gap-2 rounded-full bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-lg lg:top-16"
           >
             <RefreshCw className="h-4 w-4 animate-spin" /> Rerouting…
           </motion.div>
@@ -958,7 +962,7 @@ export default function App() {
 
       {/* Instruction bar (navigating) */}
       {navigating && (
-        <div className="absolute left-0 right-0 top-[calc(5rem_+_env(safe-area-inset-top))] z-[550] mx-auto w-[min(92%,440px)] lg:left-[400px] lg:right-auto lg:top-16 lg:mx-0">
+        <div className="absolute left-0 right-0 top-[calc(0.75rem_+_env(safe-area-inset-top))] z-[550] mx-auto w-[min(92%,440px)] lg:left-[400px] lg:right-auto lg:top-16 lg:mx-0">
           <NavInstructionBar
             maneuver={progress.nextManeuver}
             destinationLabel={result?.destination.label.split(",")[0] ?? "destination"}
