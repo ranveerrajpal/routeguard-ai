@@ -80,7 +80,6 @@ export default function NavInstructionBar({
   return (
     <div>
       {banner}
-      {/* Trip-level: distance remaining + ETA, always visible while navigating */}
       <div className="mx-auto mt-1.5 flex w-fit items-center gap-2 rounded-full bg-navy/95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg">
         <span>{milesLabel(distanceRemainingMi)} left</span>
         <span className="opacity-40">•</span>

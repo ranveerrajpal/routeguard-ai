@@ -20,7 +20,6 @@ export default function RouteSelector({
   const ordered = [...result.routes].sort((a, b) => a.rank - b.rank);
   return (
     <div className="space-y-3">
-      {/* From → To summary with a quick way to change locations */}
       <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5">
         <div className="min-w-0 text-xs">
           <div className="flex items-center gap-1.5 truncate">

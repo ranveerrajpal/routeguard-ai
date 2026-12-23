@@ -48,7 +48,7 @@ export function useRouteProgress(
     const cum = cumulativeMeters(coords);
     const maneuvers = buildManeuvers(coords, cum);
     // Real OSRM turn-by-turn steps (with roundabout exits), projected onto the
-    // route so we know where along the path each maneuver happens.
+    // route to locate where along the path each maneuver happens.
     const stepManeuvers: StepManeuver[] = (route.steps || [])
       .filter((s) => s.lat != null && s.lng != null && s.type !== "depart")
       .map((s) => ({

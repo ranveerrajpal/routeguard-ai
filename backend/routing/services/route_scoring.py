@@ -7,8 +7,8 @@ Two responsibilities:
    cumulative distance from the origin and a final risk level) into
    distance-weighted route statistics.
 
-2. ``rank_routes`` orders routes using the exact lexicographic priority
-   required by the assessment, with a safety override for NO_TRAVEL routes.
+2. ``rank_routes`` orders routes using a lexicographic priority, with a
+   safety override for NO_TRAVEL routes.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def aggregate_route_risk(
     (distance == total_distance_mi) as endpoints. Each checkpoint dict must
     contain ``distance_from_origin_mi`` and ``final_risk``.
 
-    Segment-assignment method (documented):
+    Segment-assignment method:
       Each segment between two consecutive checkpoints is assigned the risk of
       its *downstream* checkpoint (the one the truck is driving toward). The
       first segment (origin -> first interior checkpoint) therefore carries the

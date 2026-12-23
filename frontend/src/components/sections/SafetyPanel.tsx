@@ -37,7 +37,6 @@ export default function SafetyPanel({ session }: { session: DriverSession }) {
 
   return (
     <div className="space-y-3">
-      {/* Session */}
       <div className="rounded-2xl bg-white p-3 shadow-card">
         <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
           <HeartPulse className="h-3.5 w-3.5" /> Driving session
@@ -63,7 +62,6 @@ export default function SafetyPanel({ session }: { session: DriverSession }) {
         </div>
       )}
 
-      {/* Fatigue self-report */}
       <div className="rounded-2xl bg-white p-3 shadow-card">
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
           How alert do you feel?
@@ -87,7 +85,6 @@ export default function SafetyPanel({ session }: { session: DriverSession }) {
         </div>
       </div>
 
-      {/* Rest reminder interval */}
       <div className="rounded-2xl bg-white p-3 shadow-card">
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
           Rest reminder interval
@@ -113,7 +110,6 @@ export default function SafetyPanel({ session }: { session: DriverSession }) {
         </p>
       </div>
 
-      {/* Break history */}
       <div className="rounded-2xl bg-white p-3 shadow-card">
         <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
           <History className="h-3.5 w-3.5" /> Break history

@@ -85,7 +85,7 @@ function LocationField({
           onChange={(e) => onChange(e.target.value)}
           onFocus={(e) => {
             if (suggestions.length) setOpen(true);
-            // Mobile: lift the field above the on-screen keyboard once it opens.
+            // On narrow viewports, scroll the field above the on-screen keyboard.
             if (window.matchMedia("(max-width: 768px)").matches) {
               const el = e.currentTarget;
               setTimeout(
@@ -133,8 +133,8 @@ export default function TripPlanner({
   loading: boolean;
   onSubmit: (v: PlannerValues) => void;
 }) {
-  // Default the "From" to match how the driver started: current location (GPS)
-  // or a manually-entered place (prefilled, editable).
+  // "From" defaults to how the driver started: current location (GPS) or a
+  // prefilled, editable manual place.
   const [fromGps, setFromGps] = useState(originIsCurrent);
   const [fromText, setFromText] = useState(originIsCurrent ? "" : originLabel);
   const [destination, setDestination] = useState("");
@@ -164,7 +164,6 @@ export default function TripPlanner({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {/* From / To, Google-Maps style */}
       <div className="space-y-2">
         <Label>From</Label>
         {fromGps ? (

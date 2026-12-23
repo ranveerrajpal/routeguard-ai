@@ -57,7 +57,6 @@ export default function SearchHome({
 
   return (
     <>
-      {/* Collapsed search pill */}
       <button
         onClick={() => setOpen(true)}
         className="flex w-full items-center gap-3 rounded-full border border-slate-700/60 bg-slate-900/90 px-4 py-3 text-left shadow-xl backdrop-blur transition-colors hover:bg-slate-800/90"
@@ -68,7 +67,6 @@ export default function SearchHome({
         </span>
       </button>
 
-      {/* Expanded search panel */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -98,7 +96,6 @@ export default function SearchHome({
               </button>
             </div>
 
-            {/* Service quick-actions */}
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
               {SERVICES.map((s) => (
                 <button
@@ -116,7 +113,6 @@ export default function SearchHome({
               ))}
             </div>
 
-            {/* Destination results */}
             {results.length > 0 && (
               <ul className="scroll-thin mt-1 max-h-64 overflow-y-auto">
                 {results.map((r, i) => (

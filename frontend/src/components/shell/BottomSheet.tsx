@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useDragControls, useMotionValue, animate } from "framer-motion";
 
-// Module-level constant so the default keeps a stable reference across renders.
-// (A fresh array each render made snapYs recompute and the re-apply effect fire
-// on every render — which fought the drag while the map/truck re-rendered.)
+// Stable default reference across renders: a fresh array would make snapYs
+// recompute and the re-apply effect fire every render, fighting the drag.
 const DEFAULT_SNAPS = [0.9, 0.5, 0.16];
 
 /**

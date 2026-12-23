@@ -87,9 +87,8 @@ const BASE_STYLE: StyleSpecification = {
 
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 
-// Custom top-down truck drawn pointing straight "up" (north) at 0°, so it
-// rotates cleanly to the travel heading at any angle (like Google Maps) — no
-// offset needed.
+// Top-down truck drawn pointing north at 0°, so it rotates cleanly to the
+// travel heading at any angle with no offset.
 export const TRUCK_ANGLE_OFFSET = 0;
 
 function truckElement(): HTMLDivElement {
@@ -97,9 +96,9 @@ function truckElement(): HTMLDivElement {
   // MapLibre's center anchor puts the truck exactly on the point (on the line).
   const inner = document.createElement("div");
   inner.className = "truck-marker";
-  // Bird's-eye truck: cab + windshield + headlights clearly mark the FRONT
-  // (top), a cargo trailer behind, wheels on the sides. Reads correctly at every
-  // rotation and lies flat on the road under the 3D camera.
+  // Bird's-eye truck: cab + windshield + headlights mark the FRONT (top),
+  // trailer behind, wheels on the sides. Reads correctly at every rotation and
+  // lies flat on the road under the 3D camera.
   inner.innerHTML = `
     <div class="truck-pulse"></div>
     <svg width="46" height="46" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
@@ -180,7 +179,7 @@ export default function NavigationMap(props: Props) {
   useEffect(() => void (pitchRef.current = pitch), [pitch]);
   useEffect(() => void (zoomRef.current = navZoom), [navZoom]);
 
-  // ---- init map once ----
+  // Initialize the map once.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = new maplibregl.Map({
@@ -213,7 +212,7 @@ export default function NavigationMap(props: Props) {
       });
 
       map.addSource("heat", { type: "geojson", data: EMPTY });
-      // Neon glow underlay for that premium "lit route" look.
+      // Neon glow underlay rendered beneath the route line.
       map.addLayer({
         id: "heat-glow",
         type: "line",
@@ -255,7 +254,7 @@ export default function NavigationMap(props: Props) {
         },
       });
 
-      // ---- Service POIs (clustered for performance + clutter reduction) ----
+      // Service POIs, clustered for performance and reduced clutter.
       map.addSource("pois", {
         type: "geojson",
         data: EMPTY,
@@ -329,7 +328,7 @@ export default function NavigationMap(props: Props) {
         map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""));
       }
 
-      // ---- Community road hazards ----
+      // Community road hazards.
       map.addSource("hazards", { type: "geojson", data: EMPTY });
       map.addLayer({
         id: "hazards",
@@ -385,20 +384,17 @@ export default function NavigationMap(props: Props) {
       );
 
       truckRef.current = {
-        // Align rotation + pitch to the MAP (not the screen) so the truck
-        // always rides along the road and lies flat on the pitched 3D camera —
-        // no more "sideways" look in heading-up mode.
+        // Align rotation + pitch to the MAP (not the screen) so the truck rides
+        // along the road and lies flat under the pitched 3D camera, rather than
+        // appearing sideways in heading-up mode.
         marker: new maplibregl.Marker({
           element: truckElement(),
           anchor: "center",
-          // Rotate AND lie flat with the map so the top-down truck sits on the
-          // road and points along it at every heading — exactly like Google Maps.
           rotationAlignment: "map",
           pitchAlignment: "map",
         }).setLngLat(origin), // initial position so addTo() never sees an empty lngLat
       };
 
-      // Interactions.
       map.on("click", "alt-routes", (e) => {
         const id = e.features?.[0]?.properties?.routeId;
         if (id) onSelectRoute(String(id));
@@ -479,8 +475,8 @@ export default function NavigationMap(props: Props) {
           if (followRef.current) {
             // The loop is the sole camera controller while following: it lerps
             // center, zoom, pitch and bearing toward their targets each frame
-            // (one jumpTo, no competing easeTo to get interrupted). This yields
-            // a smooth close-up, Google-Maps-style follow camera.
+            // (one jumpTo, no competing easeTo to get interrupted), giving a
+            // smooth close-up follow camera.
             const c = map.getCenter();
             const curZoom = map.getZoom();
             const curPitch = map.getPitch();
@@ -519,7 +515,7 @@ export default function NavigationMap(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Attach/detach truck marker depending on whether we have a target.
+  // Attach/detach the truck marker depending on whether a target is present.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !truckRef.current) return;
@@ -527,7 +523,7 @@ export default function NavigationMap(props: Props) {
     else truckRef.current.marker.remove();
   }, [target]);
 
-  // ---- update data layers ----
+  // Update data layers.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
@@ -611,7 +607,7 @@ export default function NavigationMap(props: Props) {
     animDistRef.current = null;
   }, [routes, selectedRouteId]);
 
-  // ---- POI + hazard data / selection ----
+  // POI + hazard data and selection.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
@@ -636,7 +632,7 @@ export default function NavigationMap(props: Props) {
     (map.getSource("hazards") as maplibregl.GeoJSONSource)?.setData(hazardData || EMPTY);
   }, [hazardData]);
 
-  // When NOT following (e.g. the user panned away), apply pitch/orientation
+  // When NOT following (e.g. after a manual pan), apply pitch/orientation
   // changes directly since the follow loop isn't driving the camera.
   useEffect(() => {
     const map = mapRef.current;

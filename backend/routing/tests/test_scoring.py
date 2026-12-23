@@ -71,7 +71,6 @@ def test_fewer_severe_miles_always_wins():
 def test_tie_severe_then_fewer_high_wins():
     a = _route("A", "A", [_cp(0, SEVERE), _cp(10, HIGH), _cp(30, LOW)], 30, 3600)
     b = _route("B", "B", [_cp(0, SEVERE), _cp(10, HIGH), _cp(15, HIGH), _cp(30, LOW)], 30, 3600)
-    # a: severe 10 (0->10? no). Recompute via downstream assignment below.
     ranked = rank_routes([a, b])
     # Both share equal severe miles; the one with fewer HIGH miles wins.
     assert ranked[0]["statistics"]["miles_high"] <= ranked[1]["statistics"]["miles_high"]

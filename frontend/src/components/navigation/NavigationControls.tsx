@@ -48,7 +48,6 @@ export default function NavigationControls({
           <Square className="h-4 w-4" /> End Trip
         </Button>
       </div>
-      {/* Demo: simulate a wrong turn so the app reroutes to the correct path */}
       {source === "simulated" && state === "active" && onWrongTurn && (
         <Button
           variant="outline"

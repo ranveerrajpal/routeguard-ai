@@ -91,14 +91,13 @@ export default function App() {
   const [showCheckpoints, setShowCheckpoints] = useState(true);
   const [docsOpen, setDocsOpen] = useState(false);
   const [summary, setSummary] = useState<TripSummaryData | null>(null);
-  // Voice guidance on by default (incl. mobile). It only ever speaks during active
-  // navigation, which the user starts with a tap, so autoplay rules are satisfied.
+  // Voice guidance on by default. Speech only occurs during active navigation,
+  // which begins on a user tap, so autoplay restrictions are satisfied.
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [lastWxRefresh, setLastWxRefresh] = useState<number | null>(null);
   const [wxWarning, setWxWarning] = useState<string | null>(null);
   const wxBusy = useRef(false);
 
-  // New Tier-1 feature state.
   const [activeSection, setActiveSection] = useState<Section>("navigation");
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
   const [poiRadius, setPoiRadius] = useState(15000);
@@ -111,8 +110,8 @@ export default function App() {
   const [rerouting, setRerouting] = useState(false);
   const offRouteSince = useRef<number | null>(null);
   const lastReroute = useRef(0);
-  // Set when the user explicitly switches position source so the next off-route
-  // check reroutes instantly, skipping the "confirm the deviation" wait.
+  // Set on an explicit position-source switch so the next off-route check
+  // reroutes instantly, skipping the deviation-confirmation wait.
   const forceReroute = useRef(false);
 
   const mapRef = useRef<MLMap | null>(null);
@@ -122,8 +121,8 @@ export default function App() {
   const resultRef = useRef<AnalysisResult | null>(null);
   resultRef.current = result;
   // Last known live position (GPS or simulated) — persists across trip
-  // end/reset so "Use my location" always resolves to where you ACTUALLY are,
-  // not the previous trip's origin.
+  // end/reset so "Use my location" resolves to the current position rather than
+  // the previous trip's origin.
   const lastPosRef = useRef<{ lat: number; lng: number } | null>(null);
 
   const gps = useGeolocation();
@@ -133,11 +132,11 @@ export default function App() {
   const history = useTripHistory();
   const net = useOffline();
   const isDesktop = useIsDesktop();
-  // On mobile, hide the map-control column while the search panel is open so its
-  // suggestions aren't overlapped/cut off by the zoom/compass buttons.
+  // On mobile, hides the map-control column while the search panel is open so
+  // its suggestions aren't overlapped by the zoom/compass buttons.
   const [searchOpen, setSearchOpen] = useState(false);
-  // Mobile bottom-sheet: whether it's expanded (vs the small peek), plus a signal
-  // we bump to auto-expand it (e.g. when routes are found) so results are visible.
+  // Mobile bottom-sheet: whether it's expanded (vs the small peek), plus signals
+  // bumped to auto-expand/collapse it.
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetExpandSignal, setSheetExpandSignal] = useState(0);
   const [sheetCollapseSignal, setSheetCollapseSignal] = useState(0);
@@ -314,9 +313,9 @@ export default function App() {
   const runAnalysis = useCallback(
     async (v: PlannerValues) => {
       lastPlanner.current = v;
-      // Resolve the start: "Use my location" means your ACTUAL current position
-      // (live GPS or the last known position along a trip) — not the previous
-      // trip's origin. Fall back to the driver origin only if nothing else.
+      // Resolve the start: "Use my location" means the current position (live
+      // GPS or the last known position along a trip), not the previous trip's
+      // origin. Fall back to the driver origin only if nothing else.
       let originStr: string;
       if (v.originMode === "gps") {
         const src = liveFix ?? lastPosRef.current ?? gps.fix ?? driver;
@@ -339,7 +338,7 @@ export default function App() {
         setResult(res);
         setSelectedRouteId(res.recommendation.recommended_route_id || res.routes[0]?.id || "");
         setHourOffset(0);
-        // The chosen start becomes the current-location / origin.
+        // The chosen start becomes the current-location origin.
         setDriver({
           lng: res.origin.lon,
           lat: res.origin.lat,
@@ -356,7 +355,7 @@ export default function App() {
   );
 
   // Re-route to a chosen place. ``autoStart`` continues navigation immediately
-  // (used for detours); otherwise we land on the route picker. ``label`` keeps a
+  // (used for detours); otherwise lands on the route picker. ``label`` keeps a
   // friendly destination name even when routing by raw coordinates.
   const analyzeTo = useCallback(
     async (destStr: string, label?: string, autoStart = false) => {
@@ -378,7 +377,7 @@ export default function App() {
           load_unit: v?.unit ?? "lb",
           sampling_interval_miles: v?.interval ?? 25,
           // Mid-trip reroutes/detours auto-start and only need one best route;
-          // planning views (autoStart=false) still get the 3 alternatives.
+          // planning views (autoStart=false) still get the alternatives.
           fast: autoStart,
         });
         if (label) res.destination.label = label;
@@ -426,7 +425,7 @@ export default function App() {
     analyzeTo(`${d.lat},${d.lon}`, d.label, true);
   }, [detour, analyzeTo]);
 
-  // ---- off-route auto-reroute (Google-Maps style) ----
+  // ---- off-route auto-reroute ----
   const reroute = useCallback(async () => {
     const r = resultRef.current;
     if (!r) return;
@@ -466,13 +465,13 @@ export default function App() {
     }
   }, [progress.offsetM, navState, mode, rerouting, reroute]);
 
-  // While planning, pop the sheet open when routes are found so results show.
+  // While planning, expand the sheet when routes are found so results show.
   useEffect(() => {
     if (result && !navigating) setSheetExpandSignal((n) => n + 1);
   }, [result, navigating]);
 
-  // When navigation starts, collapse the sheet so the map + turn-by-turn take
-  // over the screen (the instruction bar is overlaid on the map).
+  // When navigation starts, collapse the sheet so the map and turn-by-turn
+  // take over the screen (the instruction bar is overlaid on the map).
   useEffect(() => {
     if (navigating) setSheetCollapseSignal((n) => n + 1);
   }, [navigating]);
@@ -506,12 +505,12 @@ export default function App() {
   // ---- truck target ----
   const target: TruckTarget | null = useMemo(() => {
     // The truck only exists once the trip has started. While planning, the
-    // blue current-location dot marks your position instead.
+    // blue current-location dot marks the position instead.
     if (!navigating) return null;
     if (progress.snapped) {
       // Off the planned route (a wrong turn, or just switched to live GPS):
-      // show the ACTUAL position so the truck visibly leaves the line; the
-      // auto-reroute will then re-plan from here.
+      // show the actual position so the truck visibly leaves the line; the
+      // auto-reroute then re-plans from here.
       if (liveFix && progress.offsetM > 45) {
         return {
           lng: liveFix.lng,
@@ -519,7 +518,7 @@ export default function App() {
           heading: liveFix.heading ?? progress.routeHeading ?? 0,
         };
       }
-      // Otherwise animate the truck ALONG the route by distance travelled so it
+      // Otherwise animate the truck along the route by distance travelled so it
       // stays exactly on the line (never beside it).
       const heading = progress.routeHeading ?? liveFix?.heading ?? 0;
       return {
@@ -552,7 +551,6 @@ export default function App() {
     session.startSession();
     setActiveSection("navigation");
     if (positionSource === "simulated") sim.start();
-    // The map's follow loop smoothly zooms/tilts into the close-up nav camera.
   };
   const pauseNav = () => {
     setNavState("paused");
@@ -625,13 +623,13 @@ export default function App() {
   };
   const togglePitch = () => setIs3D((v) => !v);
 
-  // Switch position source. Live GPS must actually start the watch (a manual
-  // user never requested it) and stop the simulator; Simulate resumes the sim.
+  // Switch position source. Live GPS starts the watch and stops the simulator;
+  // Simulate resumes the sim.
   const selectGps = useCallback(() => {
     setPositionSource("gps");
     gps.request();
     sim.pause();
-    // If we're mid-trip, reroute from the real GPS fix immediately (no 4s wait).
+    // Mid-trip: reroute from the real GPS fix immediately (no 4s wait).
     if (navState === "active") forceReroute.current = true;
   }, [gps, sim, navState]);
   const selectSim = useCallback(() => {
@@ -832,8 +830,8 @@ export default function App() {
                     onResume={resumeNav}
                     onEnd={() => endNav(false)}
                     onWrongTurn={() => {
-                      // Collapse the sheet so the map pops up and the wrong turn
-                      // + reroute are clearly visible.
+                      // Collapse the sheet so the map, wrong turn, and reroute
+                      // are visible.
                       setSheetCollapseSignal((n) => n + 1);
                       sim.wrongTurn();
                     }}
@@ -892,8 +890,8 @@ export default function App() {
         />
       )}
 
-      {/* Hide the header on mobile while navigating so only the turn-by-turn
-          banner shows at the top (desktop keeps it; planning keeps it). */}
+      {/* Hidden on mobile while navigating so only the turn-by-turn banner
+          shows at the top; desktop and planning keep the header. */}
       {!(navigating && !isDesktop) && (
         <NavigationHeader
           tripStatus={
@@ -1038,8 +1036,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Map controls. On mobile they sit lower (clear of the search bar) and hide
-          while searching or when the bottom sheet is expanded, so nothing overlaps. */}
+      {/* Map controls. On mobile they sit lower (clear of the search bar) and
+          hide while searching or when the bottom sheet is expanded, so nothing
+          overlaps. */}
       <div
         className={`absolute right-3 top-[calc(9rem_+_env(safe-area-inset-top))] z-[550] lg:top-20 ${
           (searchOpen || sheetExpanded) && !isDesktop ? "hidden" : ""

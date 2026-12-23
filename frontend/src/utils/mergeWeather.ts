@@ -6,8 +6,8 @@ import type { AnalysisResult } from "../lib/types";
  * adopts the refreshed checkpoints (weather + forecast matrix), statistics and
  * ETA for the matching route id. Routes with no match are left untouched.
  *
- * This lets us re-poll live weather while navigating without re-routing the
- * driver or moving the line under the truck.
+ * Allows re-polling live weather while navigating without re-routing the driver
+ * or moving the line under the truck.
  */
 export function mergeWeather(
   current: AnalysisResult,

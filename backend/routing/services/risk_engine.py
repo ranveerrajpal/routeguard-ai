@@ -5,8 +5,7 @@ This module is the single source of truth for turning normalized weather
 readings (wind in mph, rain in in/hr, snow in in/hr) plus a truck's load
 weight (in pounds) into a risk classification.
 
-All thresholds are implemented exactly as specified in the assessment,
-including the boundary conditions. See the unit tests in
+Thresholds include exact boundary conditions; see
 ``routing/tests/test_risk_engine.py`` for the full boundary matrix.
 """
 
@@ -14,9 +13,7 @@ from __future__ import annotations
 
 from typing import List, Optional, TypedDict
 
-# ---------------------------------------------------------------------------
-# Risk levels and severity ordering (0 = safest, 4 = do not travel)
-# ---------------------------------------------------------------------------
+# Risk levels and severity ordering (0 = safest, 4 = do not travel).
 LOW = "LOW"
 MODERATE = "MODERATE"
 HIGH = "HIGH"
@@ -52,9 +49,6 @@ class RiskResult(TypedDict):
     risk_reasons: List[str]
 
 
-# ---------------------------------------------------------------------------
-# Individual hazard classifiers
-# ---------------------------------------------------------------------------
 def classify_wind(wind_mph: float) -> str:
     """Classify wind speed (mph).
 
@@ -120,9 +114,6 @@ def _max_risk(*levels: str) -> str:
     return max(levels, key=lambda lvl: SEVERITY[lvl])
 
 
-# ---------------------------------------------------------------------------
-# Main engine
-# ---------------------------------------------------------------------------
 def calculate_checkpoint_risk(
     wind_mph: Optional[float],
     rain_in_hr: Optional[float],
@@ -164,19 +155,18 @@ def calculate_checkpoint_risk(
     reasons.append(f"Rain {rain_in_hr:.2f} in/hr -> {rain_risk}")
     reasons.append(f"Snow {snow_in_hr:.2f} in/hr -> {snow_risk}")
 
-    # Step 2: base risk is the single worst hazard (never averaged).
+    # Base risk is the single worst hazard (never averaged).
     base_risk = _max_risk(wind_risk, rain_risk, snow_risk)
 
-    # Step 3: apply load-based wind upgrades. These are driven by the WIND
-    # band specifically, per the rules.
+    # Load-based upgrades key off the wind band specifically.
     adjusted_wind = wind_risk
 
-    # RULE 1: wind >= 55 mph -> NO_TRAVEL for every truck (already captured by
-    # classify_wind, kept explicit for traceability).
+    # Wind >= 55 mph -> NO_TRAVEL for every truck (already captured by
+    # classify_wind).
     if wind_risk == NO_TRAVEL:
         reasons.append("Wind >= 55 mph: NO TRAVEL for all trucks regardless of load.")
 
-    # RULE 2: wind in the SEVERE band (45..54 mph) AND load > 30,000 lb -> NO_TRAVEL.
+    # Wind in the SEVERE band (45..54 mph) with load > 30,000 lb -> NO_TRAVEL.
     elif wind_risk == SEVERE and load_weight_lb > LOAD_HEAVY_LB:
         adjusted_wind = NO_TRAVEL
         reasons.append(
@@ -184,7 +174,7 @@ def calculate_checkpoint_risk(
             f"(45-54 mph): upgraded to NO TRAVEL."
         )
 
-    # RULE 3: wind in the HIGH band (35..44 mph) AND load > 40,000 lb -> SEVERE.
+    # Wind in the HIGH band (35..44 mph) with load > 40,000 lb -> SEVERE.
     elif wind_risk == HIGH and load_weight_lb > LOAD_VERY_HEAVY_LB:
         adjusted_wind = SEVERE
         reasons.append(

@@ -1,4 +1,4 @@
-"""Boundary tests for the weather-risk engine (the graded core)."""
+"""Boundary tests for the weather-risk engine."""
 
 import pytest
 

@@ -5,9 +5,7 @@ Open-Meteo supports batching many coordinates in a single request by passing
 comma-separated ``latitude`` / ``longitude`` lists, which returns a list of
 per-location responses. We use that to avoid one request per checkpoint.
 
-------------------------------------------------------------------------------
-UNIT NORMALIZATION (documented)
-------------------------------------------------------------------------------
+UNIT NORMALIZATION
 Open-Meteo hourly defaults:
     wind_speed_10m : km/h
     precipitation  : mm   (accumulation within the hour bucket)

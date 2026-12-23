@@ -8,17 +8,14 @@ import {
 import type { RawFix } from "../utils/locationSmoothing";
 
 /**
- * Simulated GPS driver for demo / testing WITHOUT a physical device. It walks a
- * fix along the real route geometry at a chosen speed. It is always surfaced in
- * the UI as "Simulated" — never as live GPS — so the GPS-connected indicator is
- * never faked.
+ * Simulated GPS driver for demo / testing without a physical device. Walks a
+ * fix along the route geometry at a chosen speed. Always surfaced in the UI as
+ * "Simulated" — never as live GPS — so the GPS-connected indicator is not faked.
  *
- * ``wrongTurn()`` makes the sim deliberately veer OFF the route (perpendicular),
- * which trips the app's off-route detection and triggers a reroute — handy for
- * demonstrating the "took a wrong turn → get the correct path back" flow.
+ * ``wrongTurn()`` makes the sim veer off the route (perpendicular), which trips
+ * the off-route detection and triggers a reroute.
  */
-// Demo time-compression (simulated seconds per real second). Halved so the
-// drive is calmer and turns are easy to follow.
+// Demo time-compression (simulated seconds per real second).
 const TIME_SCALE = 2.5;
 const MAX_DEVIATION_M = 220; // how far the "wrong turn" can drift before capping
 

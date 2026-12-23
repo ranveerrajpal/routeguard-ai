@@ -1,6 +1,5 @@
-// Derive turn-by-turn maneuvers from the real route geometry (bearing changes).
-// This is computed from actual geometry — not invented — and serves as the
-// turn-guidance source without requiring any backend change.
+// Derive turn-by-turn maneuvers from the route geometry (bearing changes).
+// Serves as a geometry-based turn-guidance source when OSRM steps are absent.
 
 import { bearing, interpolateAlong, type LngLat } from "./geoUtils";
 import { classifyTurn, type Maneuver } from "./headingUtils";
