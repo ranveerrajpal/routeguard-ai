@@ -22,7 +22,7 @@ export default function NavigationHeader({
   corridorRisk?: RiskLevel | null;
 }) {
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-center justify-between gap-3 p-3">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-center justify-between gap-3 p-3 pt-[calc(0.75rem_+_env(safe-area-inset-top))]">
       <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-white/95 px-3 py-2 shadow-card backdrop-blur">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-white">
           <Truck className="h-4 w-4" />

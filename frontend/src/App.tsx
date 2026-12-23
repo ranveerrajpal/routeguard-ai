@@ -88,7 +88,9 @@ export default function App() {
   const [showCheckpoints, setShowCheckpoints] = useState(true);
   const [docsOpen, setDocsOpen] = useState(false);
   const [summary, setSummary] = useState<TripSummaryData | null>(null);
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  // Voice guidance on by default (incl. mobile). It only ever speaks during active
+  // navigation, which the user starts with a tap, so autoplay rules are satisfied.
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [lastWxRefresh, setLastWxRefresh] = useState<number | null>(null);
   const [wxWarning, setWxWarning] = useState<string | null>(null);
   const wxBusy = useRef(false);
@@ -135,6 +137,7 @@ export default function App() {
   // we bump to auto-expand it (e.g. when routes are found) so results are visible.
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetExpandSignal, setSheetExpandSignal] = useState(0);
+  const [sheetCollapseSignal, setSheetCollapseSignal] = useState(0);
 
   const selectedRoute = useMemo(
     () => result?.routes.find((r) => r.id === selectedRouteId) || result?.routes[0] || null,
@@ -460,11 +463,16 @@ export default function App() {
     }
   }, [progress.offsetM, navState, mode, rerouting, reroute]);
 
-  // Auto-expand the mobile bottom sheet when there's something to show
-  // (routes found, or a trip started) so results aren't hidden behind the peek.
+  // While planning, pop the sheet open when routes are found so results show.
   useEffect(() => {
-    if (result || navigating) setSheetExpandSignal((n) => n + 1);
+    if (result && !navigating) setSheetExpandSignal((n) => n + 1);
   }, [result, navigating]);
+
+  // When navigation starts, collapse the sheet so the map + turn-by-turn take
+  // over the screen (the instruction bar is overlaid on the map).
+  useEffect(() => {
+    if (navigating) setSheetCollapseSignal((n) => n + 1);
+  }, [navigating]);
   const toggleSave = useCallback(
     (poi: Poi) => (saved.has(poi.id) ? saved.remove(poi.id) : saved.add(poi)),
     [saved]
@@ -950,7 +958,7 @@ export default function App() {
 
       {/* Instruction bar (navigating) */}
       {navigating && (
-        <div className="absolute left-0 right-0 top-16 z-[550] mx-auto w-[min(92%,440px)] lg:left-[400px] lg:right-auto lg:mx-0">
+        <div className="absolute left-0 right-0 top-[calc(5rem_+_env(safe-area-inset-top))] z-[550] mx-auto w-[min(92%,440px)] lg:left-[400px] lg:right-auto lg:top-16 lg:mx-0">
           <NavInstructionBar
             maneuver={progress.nextManeuver}
             destinationLabel={result?.destination.label.split(",")[0] ?? "destination"}
@@ -1004,7 +1012,7 @@ export default function App() {
 
       {/* Search-first entry (planning) */}
       {driver && !navigating && (
-        <div className="absolute left-1/2 top-16 z-[560] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:translate-x-0">
+        <div className="absolute left-1/2 top-[calc(5rem_+_env(safe-area-inset-top))] z-[560] w-[min(92%,460px)] -translate-x-1/2 lg:left-[404px] lg:right-auto lg:top-16 lg:translate-x-0">
           <SearchHome
             onPickDestination={(label, lon, lat) => analyzeTo(`${lat},${lon}`, label, false)}
             onPickService={(section) => setActiveSection(section)}
@@ -1016,7 +1024,7 @@ export default function App() {
       {/* Map controls. On mobile they sit lower (clear of the search bar) and hide
           while searching or when the bottom sheet is expanded, so nothing overlaps. */}
       <div
-        className={`absolute right-3 top-32 z-[550] lg:top-20 ${
+        className={`absolute right-3 top-[calc(9rem_+_env(safe-area-inset-top))] z-[550] lg:top-20 ${
           (searchOpen || sheetExpanded) && !isDesktop ? "hidden" : ""
         }`}
       >
@@ -1047,6 +1055,7 @@ export default function App() {
             header={sectionNav}
             onSnapChange={setSheetExpanded}
             expandSignal={sheetExpandSignal}
+            collapseSignal={sheetCollapseSignal}
           >
             {panelBody}
           </BottomSheet>

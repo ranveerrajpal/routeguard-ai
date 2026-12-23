@@ -19,6 +19,7 @@ export default function BottomSheet({
   initial = 2,
   onSnapChange,
   expandSignal = 0,
+  collapseSignal = 0,
 }: {
   children: React.ReactNode;
   header?: React.ReactNode;
@@ -26,6 +27,7 @@ export default function BottomSheet({
   initial?: number;
   onSnapChange?: (expanded: boolean) => void;
   expandSignal?: number;
+  collapseSignal?: number;
 }) {
   const [vh, setVh] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   useEffect(() => {
@@ -63,6 +65,12 @@ export default function BottomSheet({
     if (expandSignal > 0 && idxRef.current === lastIdx) snapTo(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandSignal]);
+
+  // Parent asked to collapse the sheet (e.g. navigation started → reveal the map).
+  useEffect(() => {
+    if (collapseSignal > 0) snapTo(lastIdx);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collapseSignal]);
 
   const settle = (velocity: number) => {
     const current = y.get() + velocity * 0.12; // project with a little momentum
