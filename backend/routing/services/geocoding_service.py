@@ -1,9 +1,12 @@
 """
-Geocoding + autocomplete via OpenStreetMap Nominatim.
+Geocoding + autocomplete via the Open-Meteo Geocoding API.
 
-Nominatim is keyless but requires a descriptive User-Agent and asks callers to
-keep request volume modest. Results are cached in Django's cache to avoid
-hammering the service while the user types.
+Open-Meteo's geocoding endpoint is keyless, has no User-Agent policy, and — unlike
+the public Nominatim server — does not block datacenter IPs, so it is reliable from
+a deployed backend (Render/Vercel/etc.). It resolves place names (cities, towns,
+landmarks) with prefix matching, which is ideal for type-ahead autocomplete. Raw
+``lat,lon`` input is still accepted directly without any network call. Results are
+cached in Django's cache to keep request volume modest while the user types.
 """
 
 from __future__ import annotations
@@ -14,15 +17,13 @@ from typing import Dict, List, Optional
 
 import requests
 from django.conf import settings
+
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
-NOMINATIM_BASE = getattr(
-    settings, "NOMINATIM_BASE_URL", "https://nominatim.openstreetmap.org"
-)
-USER_AGENT = getattr(
-    settings, "GEOCODER_USER_AGENT", "Mozilla/5.0 (compatible; RouteGuardAI/1.0)"
+GEOCODING_BASE = getattr(
+    settings, "OPEN_METEO_GEOCODING_URL", "https://geocoding-api.open-meteo.com/v1"
 )
 TIMEOUT = getattr(settings, "HTTP_TIMEOUT", 15)
 
@@ -31,14 +32,36 @@ class GeocodingError(Exception):
     pass
 
 
-def _headers() -> Dict[str, str]:
-    return {"User-Agent": USER_AGENT, "Accept-Language": "en"}
-
-
 def _key(prefix: str, value: str) -> str:
     """Build a cache key safe for any cache backend (no spaces/control chars)."""
     digest = hashlib.md5(value.lower().encode("utf-8")).hexdigest()
     return f"{prefix}:{digest}"
+
+
+def _label(item: Dict) -> str:
+    """Compose a human-readable label like 'Boulder, Colorado, United States'."""
+    parts = [item.get("name"), item.get("admin1"), item.get("country")]
+    out: List[str] = []
+    for p in parts:
+        if p and (not out or out[-1] != p):
+            out.append(p)
+    return ", ".join(out)
+
+
+def _search(name: str, limit: int) -> List[Dict]:
+    """Call the Open-Meteo geocoding search and return its raw results list."""
+    try:
+        resp = requests.get(
+            f"{GEOCODING_BASE}/search",
+            params={"name": name, "count": limit, "language": "en", "format": "json"},
+            timeout=TIMEOUT,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+    except requests.RequestException as exc:
+        logger.warning("Open-Meteo geocoding failed: %s", exc)
+        raise GeocodingError(str(exc)) from exc
+    return data.get("results") or []
 
 
 def autocomplete(query: str, limit: int = 5) -> List[Dict]:
@@ -52,33 +75,15 @@ def autocomplete(query: str, limit: int = 5) -> List[Dict]:
     if cached is not None:
         return cached
 
-    try:
-        resp = requests.get(
-            f"{NOMINATIM_BASE}/search",
-            params={
-                "q": query,
-                "format": "jsonv2",
-                "limit": limit,
-                "addressdetails": 1,
-            },
-            headers=_headers(),
-            timeout=TIMEOUT,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except requests.RequestException as exc:
-        logger.warning("Nominatim autocomplete failed: %s", exc)
-        raise GeocodingError(str(exc)) from exc
-
     results = [
         {
-            "label": item.get("display_name"),
-            "lat": float(item["lat"]),
-            "lon": float(item["lon"]),
-            "type": item.get("type"),
+            "label": _label(item),
+            "lat": float(item["latitude"]),
+            "lon": float(item["longitude"]),
+            "type": item.get("feature_code"),
         }
-        for item in data
-        if item.get("lat") and item.get("lon")
+        for item in _search(query, limit)
+        if item.get("latitude") is not None and item.get("longitude") is not None
     ]
     cache.set(cache_key, results, timeout=60 * 60)
     return results
@@ -87,13 +92,14 @@ def autocomplete(query: str, limit: int = 5) -> List[Dict]:
 def geocode(location: str) -> Optional[Dict]:
     """Resolve a free-text location into coordinates. Returns None if unknown.
 
-    Accepts either a place name or a "lat,lon" string.
+    Accepts either a place name (or full 'Name, Region, Country' label) or a
+    'lat,lon' string.
     """
     location = (location or "").strip()
     if not location:
         return None
 
-    # Allow explicit "lat,lon" input.
+    # Allow explicit "lat,lon" input (no network call).
     if "," in location:
         parts = location.split(",")
         if len(parts) == 2:
@@ -109,27 +115,18 @@ def geocode(location: str) -> Optional[Dict]:
     if cached is not None:
         return cached
 
-    try:
-        resp = requests.get(
-            f"{NOMINATIM_BASE}/search",
-            params={"q": location, "format": "jsonv2", "limit": 1},
-            headers=_headers(),
-            timeout=TIMEOUT,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except requests.RequestException as exc:
-        logger.warning("Nominatim geocode failed: %s", exc)
-        raise GeocodingError(str(exc)) from exc
-
-    if not data:
+    results = _search(location, 1)
+    # Fall back to just the first segment of a comma label (e.g. the city name).
+    if not results and "," in location:
+        results = _search(location.split(",")[0].strip(), 1)
+    if not results:
         return None
 
-    item = data[0]
+    item = results[0]
     result = {
-        "label": item.get("display_name", location),
-        "lat": float(item["lat"]),
-        "lon": float(item["lon"]),
+        "label": _label(item),
+        "lat": float(item["latitude"]),
+        "lon": float(item["longitude"]),
     }
     cache.set(cache_key, result, timeout=60 * 60 * 24)
     return result
