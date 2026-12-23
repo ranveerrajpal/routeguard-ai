@@ -831,7 +831,12 @@ export default function App() {
                     onPause={pauseNav}
                     onResume={resumeNav}
                     onEnd={() => endNav(false)}
-                    onWrongTurn={sim.wrongTurn}
+                    onWrongTurn={() => {
+                      // Collapse the sheet so the map pops up and the wrong turn
+                      // + reroute are clearly visible.
+                      setSheetCollapseSignal((n) => n + 1);
+                      sim.wrongTurn();
+                    }}
                   />
                 </>
               ) : (
